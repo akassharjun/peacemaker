@@ -12,7 +12,6 @@ import syft as sy
 import torch
 from modelstore import ModelStore
 from sklearn.metrics import precision_score, f1_score, recall_score, accuracy_score
-from syft.frameworks.torch.fl import utils
 from torch import optim, nn
 from torchvision import datasets
 from torchvision.transforms import transforms
@@ -250,7 +249,15 @@ def load_global_model(model_id):
 
 
 def fed_avg(models):
-    return utils.federated_avg(models)
+    # PySyft's federated_avg adds the models to a new, randomly initialised one,
+    # which leaves random weights in the average
+    states = [model.state_dict() for model in models.values()]
+    averaged_model = copy.deepcopy(next(iter(models.values())))
+    averaged_model.load_state_dict({
+        name: sum(state[name] for state in states) / len(states) for name in states[0]
+    })
+
+    return averaged_model
 
 
 def calculate_shapley_value(models, evaluation_dataloader):
@@ -265,8 +272,7 @@ def calculate_shapley_value(models, evaluation_dataloader):
         local_models = {}
 
         for client_id in perm:
-            model = copy.deepcopy(models[client_id])
-            local_models[client_id] = model
+            local_models[client_id] = models[client_id]
 
             # get the current index eg: (A,B,C) on the 2nd iter, the index is (A,B)
             if len(perm_values.keys()) == 0:
@@ -277,7 +283,9 @@ def calculate_shapley_value(models, evaluation_dataloader):
             if index in history.keys():
                 current_value = history[index]
             else:
-                current_value = evaluate_contribution_measure(model, evaluation_dataloader)
+                # score the combined model of everyone who has joined so far
+                coalition_model = fed_avg(local_models)
+                current_value = evaluate_contribution_measure(coalition_model, evaluation_dataloader)
                 history[index] = current_value
 
             perm_values[client_id] = max(0, current_value - sum(perm_values.values()))

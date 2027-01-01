@@ -44,9 +44,9 @@ Anyone below the minimum contribution gets nothing, and their score is left out 
 You can measure contribution in two ways:
 
 - **By test score:** the accuracy, precision, recall or F1 score of the organisation's own model.
-- **By Shapley Value:** an early version of an idea from game theory, which looks at what each organisation adds when it joins the others.
+- **By Shapley Value:** an idea from game theory. It looks at how much the combined model improves when an organisation joins, averaged over every order they could join in. If the model gets worse, that counts as zero.
 
-For the full Shapley Value calculation, use my Python package, [ShapleyValueFL](https://github.com/akassharjun/ShapleyValueFL).
+The Shapley Value part is also available as a Python package, [ShapleyValueFL](https://github.com/akassharjun/ShapleyValueFL).
 
 ### Example
 
@@ -54,10 +54,10 @@ Here are two one-epoch test rounds with four organisations, each paying a fee of
 
 | Organisation | Data | Accuracy | Payout by accuracy | Shapley Value | Payout by Shapley Value |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Org A | Bad | 11.0% | 0.00 | 0.022 | 0.00 |
-| Org B | Bad | 11.4% | 0.00 | 0.012 | 0.00 |
-| Org C | Good | 63.3% | 185.30 | 0.257 | 135.54 |
-| Org D | Good | 73.3% | 214.70 | 0.501 | 264.46 |
+| Org A | Bad | 11.0% | 0.00 | 0.025 | 0.00 |
+| Org B | Bad | 11.4% | 0.00 | 0.029 | 0.00 |
+| Org C | Good | 63.3% | 185.30 | 0.262 | 193.26 |
+| Org D | Good | 73.3% | 214.70 | 0.280 | 206.74 |
 
 ## What's in the repo
 
